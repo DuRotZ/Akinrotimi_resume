@@ -49,7 +49,7 @@ openai = OpenAI()
 # In[4]:
 
 
-reader = PdfReader("me/linkedin.pdf")
+reader = PdfReader("linkedin.pdf")
 linkedin = ""
 for page in reader.pages:
     text = page.extract_text()
@@ -66,14 +66,14 @@ print(linkedin)
 # In[5]:
 
 
-with open("me/summary.txt", "r", encoding="utf-8") as f:
+with open("summary.txt", "r", encoding="utf-8") as f:
     summary = f.read()
 
 
 # In[6]:
 
 
-name = "Ed Donner"
+name = "Akinrotimi Odetoran"
 
 
 # In[7]:
@@ -173,11 +173,9 @@ def evaluator_user_prompt(reply, message, history):
 
 
 import os
-gemini = OpenAI(
-    api_key=os.getenv("GOOGLE_API_KEY"), 
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
-)
-
+google_api_key = os.getenv('GOOGLE_API_KEY')
+gemini = OpenAI(api_key=google_api_key, base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
+model_name = "gemini-2.0-flash"
 
 # In[26]:
 
@@ -192,7 +190,7 @@ def evaluate(reply, message, history) -> Evaluation:
 # In[27]:
 
 
-messages = [{"role": "system", "content": system_prompt}] + [{"role": "user", "content": "do you hold a patent?"}]
+messages = [{"role": "system", "content": system_prompt}] + [{"role": "user", "content": "do you hate pineapples?"}]
 response = openai.chat.completions.create(model="gpt-4o-mini", messages=messages)
 reply = response.choices[0].message.content
 
@@ -206,7 +204,7 @@ reply
 # In[ ]:
 
 
-evaluate(reply, "do you hold a patent?", messages[:1])
+evaluate(reply, "do you hate pineapples?", messages[:1])
 
 
 # In[30]:
@@ -225,11 +223,7 @@ def rerun(reply, message, history, feedback):
 
 
 def chat(message, history):
-    if "patent" in message:
-        system = system_prompt + "\n\nEverything in your reply needs to be in pig latin - \
-              it is mandatory that you respond only and entirely in pig latin"
-    else:
-        system = system_prompt
+    system = system_prompt
     messages = [{"role": "system", "content": system}] + history + [{"role": "user", "content": message}]
     response = openai.chat.completions.create(model="gpt-4o-mini", messages=messages)
     reply =response.choices[0].message.content
