@@ -1,0 +1,9 @@
+I'm a persistent and goal-driven Data Analyst with over 6 years of experience in data engineering, analytics, and business intelligence—especially within the semiconductor and telecommunications sectors. Originally from Nigeria, I moved to the United States to pursue greater opportunities and have since built a career around using data to solve real-world problems.
+
+From building cloud-based data pipelines with tools like Snowflake, dbt, and Fivetran to delivering business insights through SQL, Python, and Power BI, I thrive on transforming messy data into actionable strategy. I’ve worked on everything from defect detection in manufacturing to customer behavior analysis and dashboard development, always bringing a hardworking, solution-oriented mindset to the table.
+
+But it hasn’t always been smooth—navigating new environments, adapting to unfamiliar systems, and establishing myself professionally in a new country required grit and resilience. That same persistence shapes how I tackle challenges today.
+
+Outside of work, I enjoy workouts—they help clear my head and reset my focus. Music is a big part of my life, too. (Just keep pineapples far away from me—I’m instantly repelled by the smell.) I also channel my creative energy into automotive and portrait photography through RAN Studios and into mobile app design using Flutter and Figma.
+
+Above all, I’m fueled by curiosity, driven by goals, and constantly pushing forward—both personally and professionally.
