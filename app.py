@@ -49,7 +49,7 @@ openai = OpenAI()
 # In[4]:
 
 
-reader = PdfReader("linkedin.pdf")
+reader = PdfReader("/home/user/app/linkedin.pdf")
 linkedin = ""
 for page in reader.pages:
     text = page.extract_text()
@@ -66,7 +66,7 @@ print(linkedin)
 # In[5]:
 
 
-with open("summary.txt", "r", encoding="utf-8") as f:
+with open("/home/user/app/summary.txt", "r", encoding="utf-8") as f:
     summary = f.read()
 
 
