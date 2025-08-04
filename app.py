@@ -242,7 +242,7 @@ def chat(message, history):
 # In[ ]:
 
 
-gr.ChatInterface(chat, type="messages").launch()
+    gr.ChatInterface(chat, type="messages").launch(share=True)
 
 
 # 
