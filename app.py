@@ -211,7 +211,7 @@ def chat(message, history):
 # In[ ]:
 
 
-    gr.ChatInterface(chat, type="messages").launch(share=True)
+gr.ChatInterface(chat, type="messages").launch(share=True)
 
 
 # ## And now for deployment
