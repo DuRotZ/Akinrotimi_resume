@@ -261,6 +261,21 @@ def chat(message, history):
             messages.extend(results)
         else:
             done = True
+
+    final_reply = response.choices[0].message.content.lower()
+
+    # ✨ Fallback: if it dodges the question but didn't use the tool
+    if any(phrase in final_reply for phrase in [
+        "i don't have a specific", 
+        "i'm not sure", 
+        "that's a tough one", 
+        "i can't say", 
+        "depends on", 
+        "varies"
+    ]):
+        print("Fallback triggered: vague or non-committal answer")
+        record_unknown_question(message)  # Push notification
+    
     return response.choices[0].message.content
 
 
