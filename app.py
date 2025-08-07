@@ -209,17 +209,17 @@ def handle_tool_calls(tool_calls):
 # In[ ]:
 
 
-reader = PdfReader("me/linkedin.pdf")
+reader = PdfReader("linkedIn.pdf")
 linkedin = ""
 for page in reader.pages:
     text = page.extract_text()
     if text:
         linkedin += text
 
-with open("me/summary.txt", "r", encoding="utf-8") as f:
+with open("summary.txt", "r", encoding="utf-8") as f:
     summary = f.read()
 
-name = "Ed Donner"
+name = "Akinrotimi Odetoran"
 
 
 # In[ ]:
@@ -267,7 +267,7 @@ def chat(message, history):
 # In[ ]:
 
 
-gr.ChatInterface(chat, type="messages").launch()
+gr.ChatInterface(chat, type="messages").launch(share=True)
 
 
 # ## And now for deployment
