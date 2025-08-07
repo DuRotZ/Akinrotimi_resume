@@ -56,17 +56,6 @@ pushover_user = os.getenv("PUSHOVER_USER")
 pushover_token = os.getenv("PUSHOVER_TOKEN")
 pushover_url = "https://api.pushover.net/1/messages.json"
 
-if pushover_user:
-    print(f"Pushover user found and starts with {pushover_user[0]}")
-else:
-    print("Pushover user not found")
-
-if pushover_token:
-    print(f"Pushover token found and starts with {pushover_token[0]}")
-else:
-    print("Pushover token not found")
-
-
 # In[ ]:
 
 
@@ -75,15 +64,7 @@ def push(message):
     payload = {"user": pushover_user, "token": pushover_token, "message": message}
     requests.post(pushover_url, data=payload)
 
-
 # In[ ]:
-
-
-push("HEY!!")
-
-
-# In[ ]:
-
 
 def record_user_details(email, name="Name not provided", notes="not provided"):
     push(f"Recording interest from {name} with email {email} and notes {notes}")
@@ -156,44 +137,7 @@ tools = [{"type": "function", "function": record_user_details_json},
 
 # In[ ]:
 
-
-tools
-
-
-# In[ ]:
-
-
-# This function can take a list of tool calls, and run them. This is the IF statement!!
-
-def handle_tool_calls(tool_calls):
-    results = []
-    for tool_call in tool_calls:
-        tool_name = tool_call.function.name
-        arguments = json.loads(tool_call.function.arguments)
-        print(f"Tool called: {tool_name}", flush=True)
-
-        # THE BIG IF STATEMENT!!!
-
-        if tool_name == "record_user_details":
-            result = record_user_details(**arguments)
-        elif tool_name == "record_unknown_question":
-            result = record_unknown_question(**arguments)
-
-        results.append({"role": "tool","content": json.dumps(result),"tool_call_id": tool_call.id})
-    return results
-
-
-# In[ ]:
-
-
-globals()["record_unknown_question"]("this is a really hard question")
-
-
-# In[ ]:
-
-
 # This is a more elegant way that avoids the IF statement.
-
 def handle_tool_calls(tool_calls):
     results = []
     for tool_call in tool_calls:
@@ -209,17 +153,17 @@ def handle_tool_calls(tool_calls):
 # In[ ]:
 
 
-reader = PdfReader("me/linkedin.pdf")
+reader = PdfReader("linkedIn.pdf")
 linkedin = ""
 for page in reader.pages:
     text = page.extract_text()
     if text:
         linkedin += text
 
-with open("me/summary.txt", "r", encoding="utf-8") as f:
+with open("summary.txt", "r", encoding="utf-8") as f:
     summary = f.read()
 
-name = "Ed Donner"
+name = "Akinrotimi Odetoran"
 
 
 # In[ ]:
@@ -267,7 +211,7 @@ def chat(message, history):
 # In[ ]:
 
 
-gr.ChatInterface(chat, type="messages").launch()
+    gr.ChatInterface(chat, type="messages").launch(share=True)
 
 
 # ## And now for deployment
