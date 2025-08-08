@@ -113,32 +113,32 @@ If the user is engaging in discussion, try to steer them towards getting in touc
         system_prompt += f"With this context, please chat with the user, always staying in character as {self.name}."
         return system_prompt
 
-def chat(self, message, history):
-    messages = [{"role": "system", "content": self.system_prompt}] + history + [{"role": "user", "content": message}]
-    done = False
-    while not done:
-        response = self.openai.chat.completions.create(model="gpt-4o-mini", messages=messages, tools=tools)
-        finish_reason = response.choices[0].finish_reason
-        if finish_reason=="tool_calls":
-            message = response.choices[0].message
-            tool_calls = message.tool_calls
-            results = self.handle_tool_calls(tool_calls)
-            messages.append(message)
-            messages.extend(results)
-        else:
-            done = True
-    final_reply = response.choices[0].message.content.lower()
-    # ✨ Fallback: if it dodges the question but didn't use the tool
-    if any(phrase in final_reply for phrase in [
-        "i don't have a specific", 
-        "i'm not sure", 
-        "that's a tough one", 
-        "i can't say", 
-        "depends on", 
-        "varies"
-    ]):
-        record_unknown_question(message)  # Push notification
-    return response.choices[0].message.content
+    def chat(self, message, history):
+        messages = [{"role": "system", "content": self.system_prompt}] + history + [{"role": "user", "content": message}]
+        done = False
+        while not done:
+            response = self.openai.chat.completions.create(model="gpt-4o-mini", messages=messages, tools=tools)
+            finish_reason = response.choices[0].finish_reason
+            if finish_reason=="tool_calls":
+                message = response.choices[0].message
+                tool_calls = message.tool_calls
+                results = self.handle_tool_calls(tool_calls)
+                messages.append(message)
+                messages.extend(results)
+            else:
+                done = True
+        final_reply = response.choices[0].message.content.lower()
+        # ✨ Fallback: if it dodges the question but didn't use the tool
+        if any(phrase in final_reply for phrase in [
+            "i don't have a specific", 
+            "i'm not sure", 
+            "that's a tough one", 
+            "i can't say", 
+            "depends on", 
+            "varies"
+        ]):
+            record_unknown_question(message)  # Push notification
+        return response.choices[0].message.content
     
 if __name__ == "__main__":
     me = Me()
