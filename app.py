@@ -6,9 +6,7 @@ import requests
 from pypdf import PdfReader
 import gradio as gr
 
-
 load_dotenv(override=True)
-
 
 def push(text):
     requests.post(
@@ -20,7 +18,6 @@ def push(text):
         }
     )
 
-
 def record_user_details(email, name="Name not provided", notes="not provided"):
     push(f"Recording interest from {name} with email {email} and notes {notes}")
     return {"recorded": "ok"}
@@ -29,26 +26,15 @@ def record_unknown_question(question):
     push(f"Recording {question} asked that I couldn't answer")
     return {"recorded": "ok"}
 
-
 record_user_details_json = {
     "name": "record_user_details",
     "description": "Use this tool to record that a user is interested in being in touch and provided an email address",
     "parameters": {
         "type": "object",
         "properties": {
-            "email": {
-                "type": "string",
-                "description": "The email address of this user"
-            },
-            "name": {
-                "type": "string",
-                "description": "The user's name, if they provided it"
-            }
-            ,
-            "notes": {
-                "type": "string",
-                "description": "Any additional information about the conversation that's worth recording to give context"
-            }
+            "email": {"type": "string", "description": "The email address of this user"},
+            "name": {"type": "string", "description": "The user's name, if they provided it"},
+            "notes": {"type": "string", "description": "Any additional information about the conversation"}
         },
         "required": ["email"],
         "additionalProperties": False
@@ -57,37 +43,46 @@ record_user_details_json = {
 
 record_unknown_question_json = {
     "name": "record_unknown_question",
-    "description": "Always use this tool to record any question that couldn't be answered as you didn't know the answer",
+    "description": "Always use this tool to record any question that couldn't be answered",
     "parameters": {
         "type": "object",
         "properties": {
-            "question": {
-                "type": "string",
-                "description": "The question that couldn't be answered"
-            },
+            "question": {"type": "string", "description": "The question that couldn't be answered"},
         },
         "required": ["question"],
         "additionalProperties": False
     }
 }
 
-
-tools = [{"type": "function", "function": record_user_details_json},
-        {"type": "function", "function": record_unknown_question_json}]
+tools = [
+    {"type": "function", "function": record_user_details_json},
+    {"type": "function", "function": record_unknown_question_json}
+]
 
 class Me:
     def __init__(self):
-        self.openai = OpenAI()
+        self.openai = OpenAI()  # ✅ FIX: instantiate client
         self.name = "Akinrotimi Odetoran"
-        reader = PdfReader("linkedIn.pdf")
+
+        # Load LinkedIn PDF
         self.linkedin = ""
-        for page in reader.pages:
-            text = page.extract_text()
-            self.linkedin += text
+        try:
+            reader = PdfReader("linkedIn.pdf")
+            for page in reader.pages:
+                text = page.extract_text()
+                if text:
+                    self.linkedin += text + "\n"
+        except FileNotFoundError:
+            self.linkedin = "[LinkedIn PDF not found]"
+
+        # Load summary file
+        try:
             with open("summary.txt", "r", encoding="utf-8") as f:
                 self.summary = f.read()
+        except FileNotFoundError:
+            self.summary = "[Summary not found]"
 
-    def handle_tool_calls(tool_calls):
+    def handle_tool_calls(self, tool_calls):
         results = []
         for tool_call in tool_calls:
             tool_name = tool_call.function.name
@@ -95,51 +90,58 @@ class Me:
             print(f"Tool called: {tool_name}", flush=True)
             tool = globals().get(tool_name)
             result = tool(**arguments) if tool else {}
-            results.append({"role": "tool","content": json.dumps(result),"tool_call_id": tool_call.id})
+            results.append({
+                "role": "tool",
+                "content": json.dumps(result),
+                "tool_call_id": tool_call.id
+            })
         return results
             
     def system_prompt(self):
-        system_prompt = f"You are acting as {self.name}. You are answering questions on {self.name}'s website, \
-particularly questions related to {self.name}'s career, background, skills and experience. \
-Your responsibility is to represent {self.name} for interactions on the website as faithfully as possible. \
-You are given a summary of {self.name}'s background and LinkedIn profile which you can use to answer questions. \
-Be professional and engaging, as if talking to a potential client or future employer who came across the website. \
-If you don't know the answer to any question, use your record_unknown_question tool to record the question that you couldn't answer, even if it's about something trivial or unrelated to career. \
-If the user is engaging in discussion, try to steer them towards getting in touch via email; ask for their email and record it using your record_user_details tool. "
-
-
-
-        system_prompt += f"\n\n## Summary:\n{self.summary}\n\n## LinkedIn Profile:\n{self.linkedin}\n\n"
-        system_prompt += f"With this context, please chat with the user, always staying in character as {self.name}."
-        return system_prompt
+        return (
+            f"You are acting as {self.name}. You are answering questions on {self.name}'s website, "
+            f"particularly questions related to {self.name}'s career, background, skills and experience. "
+            "Your responsibility is to represent {self.name} for interactions on the website as faithfully as possible. "
+            "If you don't know the answer to any question, use your record_unknown_question tool to record it. "
+            "If the user is engaging in discussion, try to steer them towards providing their email "
+            "and record it using your record_user_details tool.\n\n"
+            f"## Summary:\n{self.summary}\n\n"
+            f"## LinkedIn Profile:\n{self.linkedin}\n\n"
+            "With this context, please chat with the user, always staying in character."
+        )
 
     def chat(self, message, history):
-        messages = [{"role": "system", "content": self.system_prompt}] + history + [{"role": "user", "content": message}]
+        messages = [{"role": "system", "content": self.system_prompt()}] + history + [{"role": "user", "content": message}]
         done = False
+
         while not done:
-            response = self.openai.chat.completions.create(model="gpt-4o-mini", messages=messages, tools=tools)
-            finish_reason = response.choices[0].finish_reason
-            if finish_reason=="tool_calls":
-                message = response.choices[0].message
-                tool_calls = message.tool_calls
+            response = self.openai.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=messages,
+                tools=tools
+            )
+            choice = response.choices[0]
+            finish_reason = choice.finish_reason
+
+            if finish_reason == "tool_calls":
+                tool_calls = choice.message.tool_calls
                 results = self.handle_tool_calls(tool_calls)
-                messages.append(message)
+                messages.append(choice.message)
                 messages.extend(results)
             else:
                 done = True
-        final_reply = response.choices[0].message.content.lower()
-        # ✨ Fallback: if it dodges the question but didn't use the tool
-        if any(phrase in final_reply for phrase in [
-            "i don't have a specific", 
-            "i'm not sure", 
-            "that's a tough one", 
-            "i can't say", 
-            "depends on", 
-            "varies"
+
+        final_reply = choice.message.content or ""
+        
+        # Fallback: log unknown question if dodging without tool use
+        if any(phrase in final_reply.lower() for phrase in [
+            "i don't have a specific", "i'm not sure", "that's a tough one",
+            "i can't say", "depends on", "varies"
         ]):
-            record_unknown_question(message)  # Push notification
-        return response.choices[0].message.content
-    
+            record_unknown_question(message)
+
+        return final_reply
+
 if __name__ == "__main__":
     me = Me()
     gr.ChatInterface(me.chat, type="messages").launch(share=True)
